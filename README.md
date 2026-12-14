@@ -87,29 +87,37 @@ operacao_aurora/
 ├── README.md
 ├── .streamlit/config.toml   # tema e opções do Streamlit
 ├── config/
-│   └── config.json          # parâmetros da investigação (editável)
+│   ├── config.json          # parâmetros da investigação (editável)
+│   └── config_padrao.json   # valores originais (usados por "Restaurar padrões")
 ├── dados/
 │   ├── entrada/
 │   │   └── caso_aurora.csv  # CSV de origem
 │   └── saida/               # CSVs gerados pela exportação
 └── aurora/
-    ├── config.py            # classe Configuracao (carrega/valida/salva o JSON)
-    ├── modelos.py           # DTOs (dataclasses) com os resultados
-    ├── repositorio.py       # leitura e escrita de CSV
-    ├── analise.py           # análise com Pandas (sem print/input/GUI)
-    └── exportacao.py        # geração dos CSVs de saída
+    ├── config.py                # classe estática Configuracao (carrega/valida/salva o JSON)
+    ├── constantes.py            # textos fixos (eventos, colunas)
+    ├── importacoes.py           # importações comuns reunidas em um só lugar
+    ├── repositorio.py           # leitura e escrita de CSV
+    ├── resumo_geral.py          # etapa 01: números gerais da base
+    ├── qualidade_dos_dados.py   # etapa 02: valores ausentes e tratamento
+    ├── funcionarios.py          # etapa 03 e consulta de funcionário
+    ├── horarios.py              # etapa 04: fora do expediente
+    ├── incidente.py             # etapa 05: evidências e pessoas ligadas ao crime
+    ├── filtros_e_contagens.py   # filtro e contagem usados por várias etapas
+    └── exportacao.py            # geração dos CSVs de saída
 ```
 
 ### Separação de responsabilidades
 
 ```
-app.py (Streamlit)  ──►  analise.py / exportacao.py  ──►  repositorio.py  ──►  CSV
+app.py (Streamlit)  ──►  módulos de análise / exportacao.py  ──►  repositorio.py  ──►  CSV
                               │
-                              └──► devolve DTOs (modelos.py)
+                              └──► devolvem tabelas (DataFrame) ou dicionários
 ```
 
-- `analise.py` **não importa** Streamlit e não usa `print` nem `input`. Recebe um `DataFrame` e uma `Configuracao` e devolve DTOs.
-- `app.py` só chama métodos de `AnaliseAurora` e exibe o que vem nos DTOs. Trocar o Streamlit por outra interface (PySide6, terminal etc.) não exige alterar `analise.py`.
+- Os módulos de análise **não importam** Streamlit e não usam `print` nem `input`. Cada função recebe a tabela de registros e devolve tabelas ou dicionários.
+- A configuração é a classe estática `Configuracao` (ex.: `Configuracao.hora_inicio`), por isso não é passada por parâmetro.
+- `app.py` só chama essas funções e exibe o resultado. Trocar o Streamlit por outra interface não exige alterar o pacote `aurora`.
 
 ## Configuração (`config/config.json`)
 
@@ -133,7 +141,7 @@ app.py (Streamlit)  ──►  analise.py / exportacao.py  ──►  repositori
 - Datas usam `AAAA-MM-DD`; horas usam `HH:MM` com zero à esquerda (`08:00`, não `8:00`).
 - `local_crime`, `evento_crime` e `terminal_crime` devem ser iguais ao texto do CSV.
 - Você pode editar o arquivo à mão ou pela aba **Configurações**. Chaves desconhecidas ou valores inválidos geram uma mensagem de erro.
-- Se o arquivo não existir, ele é criado com os valores padrão.
+- Todos os campos são obrigatórios: o código não tem valores embutidos. Se `config.json` não existir, ele é criado como cópia de `config_padrao.json`.
 
 ### Usar outro CSV
 
