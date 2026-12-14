@@ -1,0 +1,13 @@
+{
+    "arquivo_csv": "caso_aurora.csv",
+    "pasta_entrada": "dados/entrada",
+    "pasta_saida": "dados/saida",
+    "data_incidente": "2026-11-28",
+    "hora_inicio": "21:10",
+    "hora_fim": "21:25",
+    "local_crime": "Sala de servidores",
+    "evento_crime": "Entrada autorizada",
+    "terminal_crime": "Terminal 03",
+    "inicio_expediente": "08:00",
+    "fim_expediente": "20:00"
+}
